@@ -1,0 +1,22 @@
+{
+  "name": "brittneylauren-admin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "validate": "sanity schema validate"
+  },
+  "dependencies": {
+    "@sanity/vision": "^6.27.0",
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.27.0",
+    "styled-components": "^6.1.15"
+  },
+  "overrides": {
+    "tar": "^8.1.5"
+  }
+}

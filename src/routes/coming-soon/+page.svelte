@@ -149,7 +149,7 @@
       style:--stamp-letter-color={cardTheme.stampLetterColor}
       style:--theme-accent={theme.accent}
     >
-      <a href="/" class="logo-link" aria-label="Brittney Lauren Stationery, home">
+      <a href="/coming-soon" class="logo-link" aria-label="Brittney Lauren Stationery, home">
         <LogoSvg />
       </a>
 

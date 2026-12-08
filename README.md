@@ -1,70 +1,67 @@
-# Brittney Lauren Stationery — Coming Soon
+# Brittney Lauren Stationery
 
-A landing page for Brittney Lauren Stationery. Visitors enter their name and email to be notified at launch. On submit, the signup card animates into a mailbox and a success message appears.
+The website for Brittney Lauren Stationery. Right now the home page is the "coming soon" signup: visitors enter their name and email, the envelope card animates into a mailbox, and a success message appears. The shop (catalog, products, checkout) will be built on top of this.
 
 ## Stack
 
 | Layer | Choice |
 |---|---|
-| HTML/CSS | Plain, no build step |
-| Interactivity | [Alpine.js](https://alpinejs.dev) via CDN |
-| Animation | [GSAP](https://gsap.com) via CDN |
-| Serverless API | Vercel Functions |
+| Framework | [SvelteKit](https://svelte.dev/docs/kit) (Svelte 5), prerendered |
+| Animation | [GSAP](https://gsap.com), bundled (no CDN) |
+| Serverless API | SvelteKit endpoints, deployed as Vercel Functions |
 | Email/Newsletter | MailerLite |
-| Testing | Playwright + axe-core |
-| Hosting | Vercel |
+| Unit tests | Vitest |
+| End-to-end tests | Playwright + axe-core |
+| Hosting | Vercel (`@sveltejs/adapter-vercel`) |
+
+Planned: Sanity (content and products), Stripe (checkout), shipping charged by weight.
 
 ## Project structure
 
 ```
-project-root/
-├── api/
-│   └── subscribe.js          — POST endpoint, proxies to MailerLite
-├── src/
-│   ├── index.html            — single page, inline SVGs for mailbox and logo
-│   ├── css/
-│   │   ├── reset.css
-│   │   ├── global.css        — fonts, CSS variables, body defaults
-│   │   └── signup.css        — scene layout, envelope card, form, themes
-│   ├── javascript/
-│   │   ├── signup-form.js    — Alpine component + GSAP mail animation
-│   │   └── theme-cycle.js    — auto-cycling themes (4 themes, 5s interval)
-│   └── assets/
-│       ├── fonts/
-│       └── images/
-├── tests/
-│   ├── form.spec.js          — validation, submission states, keyboard, reduced motion
-│   ├── accessibility.spec.js — axe-core audit + manual a11y checks
-│   └── api.spec.js           — /api/subscribe endpoint tests
-├── .github/workflows/
-│   └── playwright.yml        — CI: runs tests on every push/PR
-├── vercel.json               — security headers (CSP, X-Frame-Options, etc.)
-├── playwright.config.js
-└── package.json
+src/
+├── app.html                      HTML shell
+├── env.js                        declares the environment variables the server reads
+├── lib/
+│   ├── components/
+│   │   ├── SubscribeForm.svelte  the signup form (validation, submit states)
+│   │   └── svg/                  mailbox, logo and stamp as components
+│   ├── animations/
+│   │   └── mailAnimation.js      GSAP envelope-into-mailbox timeline
+│   ├── assets/                   fonts and illustrations
+│   ├── styles/                   reset.css, global.css, signup.css
+│   ├── themes.js                 the four card themes
+│   └── validation.js             name/email rules, shared by form and API
+└── routes/
+    ├── +layout.js                prerender everything
+    ├── +layout.svelte            global CSS and footer
+    ├── +page.svelte              the coming-soon page
+    └── api/subscribe/+server.js  POST endpoint, proxies to MailerLite
+tests/                            Playwright specs
+scripts/extract-svgs.mjs          one-time migration helper (can be deleted)
+vite.config.js                    Vite, SvelteKit and Vitest config
 ```
+
+### SvelteKit 3 notes
+
+This project uses SvelteKit 3, which differs from most tutorials:
+
+- There is no `svelte.config.js`. SvelteKit is configured in `vite.config.js`, inside `sveltekit({ ... })`.
+- `$lib` is now `#lib` (declared under `imports` in `package.json`), for example `import { THEMES } from '#lib/themes.js'`.
+- Server environment variables must be declared in `src/env.js` and imported from `$app/env/private`. A variable that isn't declared there is not available to the server, and a build can silently drop the code that uses it.
 
 ## Local development
 
-**Prerequisites:** Node.js 20+, Vercel CLI (`npm i -g vercel`)
+**Prerequisites:** Node.js 22+
 
 ```bash
 npm install
 npx playwright install chromium
-```
-
-Copy the environment file and fill in your values:
-
-```bash
 cp .env.example .env
+npm run dev
 ```
 
-Start the dev server (required — plain file servers won't run the API):
-
-```bash
-vercel dev
-```
-
-The page is served at `http://localhost:3000/`.
+The site is at `http://localhost:5173/`.
 
 ## Environment variables
 
@@ -72,28 +69,37 @@ The page is served at `http://localhost:3000/`.
 |---|---|---|
 | `MAILERLITE_API_KEY` | Yes (production) | Bearer token from MailerLite → Integrations → API |
 | `MAILERLITE_GROUP_ID_LANDING_PAGE` | No | Group ID to tag subscribers. Found under Subscribers → Groups |
-| `DEV_SUBSCRIBE_RESULT` | Dev only | Set to `success` or `fail` to control the stub response locally |
+| `DEV_SUBSCRIBE_RESULT` | Dev only | `success` or `fail` skips MailerLite. Ignored on Vercel production |
 
-In production, set these in Vercel → Project → Settings → Environment Variables. Never commit real values to git.
+All of these are declared in `src/env.js`. In production, set these in Vercel → Project → Settings → Environment Variables. Never commit real values to git.
 
-## Running tests
+## Content (Sanity)
 
-Tests require `vercel dev` to already be running on port 3000:
+Header links, footer columns, the fine print and the home page come from Sanity. Pages and collections are documents; the header and footer point at them, so renaming or removing one updates every link.
+
+1. Create a project at sanity.io/manage and note the project ID.
+2. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` in `.env` and in Vercel.
+3. `cd studio`, copy `.env.example` to `.env` (project ID, dataset), `npm install`, `npx sanity deploy`.
+4. Optional starter content: `node scripts/make-seed.mjs`, then `cd studio && npx sanity dataset import seed/starter-content.ndjson production`.
+5. Sanity → API → Webhooks → add a webhook to a Vercel Deploy Hook so each publish rebuilds the site.
+
+Tests and offline work use sample content (`SANITY_USE_FIXTURES=true`, see `src/lib/server/fixtures.js`).
+
+## Tests
 
 ```bash
-# Terminal 1
-vercel dev
-
-# Terminal 2
-npm test                  # all tests
-npm run test:ui           # Playwright UI (good for debugging)
-npm run test:a11y         # accessibility only
-npm run test:api          # API endpoint only
+npm run test:unit    # Vitest: validation and theme data
+npm test             # Playwright: builds the site, starts it on :3000, runs all specs
+npm run test:ui      # Playwright UI (good for debugging)
+npm run test:a11y    # accessibility only
+npm run test:api     # API endpoint only
 ```
+
+Playwright tests run against the production build, not the dev server. `npm test` builds and starts it for you, with `DEV_SUBSCRIBE_RESULT=success` so the API tests never reach MailerLite.
 
 ## Themes
 
-The page cycles through four themes automatically every 5 seconds. Each theme changes the card background, accent colour, logo and stamp colour, tagline, and illustration.
+The page cycles through four themes every 5 seconds. Each theme changes the card background, accent colour, stamp letters, tagline and illustration.
 
 | Theme | Tagline | Illustration |
 |---|---|---|
@@ -102,41 +108,31 @@ The page cycles through four themes automatically every 5 seconds. Each theme ch
 | Pink | Stationery is a human touch | Paper plane |
 | Blue | For those who share love | Bubbles |
 
-To add or modify a theme, edit the `THEMES` array in `src/javascript/theme-cycle.js`.
+To add or change a theme, edit the `THEMES` array in `src/lib/themes.js`.
 
 ## Animation
 
-On successful form submission:
+On successful submission:
 
 1. The theme cycle stops
 2. The envelope card tilts back and rises (~55vh)
 3. It swoops toward the mailbox slot with a bounce
-4. A `clip-path: inset()` on the stationary `#envelope-wrapper` masks the envelope as it enters the slot — making it appear to slide inside
+4. A `clip-path: inset()` on the stationary `#envelope-wrapper` masks the envelope as it enters the slot, so it appears to slide inside
 5. The success message fades in over the mailbox
 
-Users with `prefers-reduced-motion` enabled skip straight to a crossfade.
+Users with `prefers-reduced-motion` enabled skip straight to a crossfade. The timeline lives in `src/lib/animations/mailAnimation.js`.
 
 ## Security
 
-- All user input is rendered via Alpine's `x-text` (sets `textContent`, never parsed as HTML — XSS-safe)
-- Input length is capped at the HTML level (`maxlength="200"` for name, `maxlength="254"` for email)
-- The API validates and trims both fields server-side before forwarding to MailerLite
-- Security headers are set in `vercel.json`: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options
+- User input is rendered through Svelte, which escapes text by default
+- Input length is capped in the HTML (`maxlength="200"` for name, `maxlength="250"` for email)
+- The API re-validates both fields with the same rules as the form before forwarding to MailerLite
+- `vercel.json` sets `X-Content-Type-Options` and `X-Frame-Options`. A Content-Security-Policy has not been added yet
 
 ## CI/CD
 
-GitHub Actions runs the full Playwright test suite on every push and pull request to every branch. The workflow starts `vercel dev` in the background, waits for it to be ready, then runs tests. Alpine.js and GSAP are intercepted from the CDN and served from `node_modules` to prevent timeouts.
-
-Required GitHub secrets:
-
-| Secret | Where to find it |
-|---|---|
-| `BL_VERCEL_TOKEN` | vercel.com → Account Settings → Tokens |
-| `VERCEL_ORG_ID` | `.vercel/project.json` after running `vercel link` |
-| `VERCEL_PROJECT_ID` | `.vercel/project.json` after running `vercel link` |
-| `MAILERLITE_API_KEY` | MailerLite → Integrations → API |
-| `MAILERLITE_GROUP_ID_LANDING_PAGE` | MailerLite → Subscribers → Groups |
+GitHub Actions runs Vitest and then the Playwright suite on every push and pull request. No secrets are needed: the dev stub keeps MailerLite out of the picture.
 
 ## Deployment
 
-Vercel deploys automatically on push to `main`. No build step needed — Vercel serves `src/` as static files and runs `api/subscribe.js` as a serverless function.
+Vercel builds and deploys automatically on push to `main`. Set the build command to `npm run build` (the SvelteKit default) and add the environment variables above in the Vercel project.

@@ -1,13 +1,14 @@
 /**
  * Environment variables the server reads. SvelteKit 3 needs them declared here;
  * import them in server code from '$app/env/private'.
+ *
  */
 
 import { defineEnvVars } from '@sveltejs/kit/env';
 
 export const variables = defineEnvVars({
   MAILERLITE_API_KEY: {
-    description: 'Bearer token from MailerLite -> Integrations -> API',
+    description: 'Bearer token from MailerLite → Integrations → API',
     schema: (value) => value || undefined
   },
 
@@ -22,6 +23,27 @@ export const variables = defineEnvVars({
       if (!value) return undefined;
       if (value !== 'success' && value !== 'fail') {
         throw new Error("DEV_SUBSCRIBE_RESULT must be 'success' or 'fail'");
+      }
+      return value;
+    }
+  },
+
+  SANITY_PROJECT_ID: {
+    description: 'Sanity project ID. Find it at sanity.io/manage',
+    schema: (value) => value || undefined
+  },
+
+  SANITY_DATASET: {
+    description: "Sanity dataset name. Defaults to 'production'",
+    schema: (value) => value || undefined
+  },
+
+  SANITY_USE_FIXTURES: {
+    description: "Tests and offline work only: 'true' uses sample content instead of Sanity. Refused on Vercel production",
+    schema: (value) => {
+      if (!value) return undefined;
+      if (value !== 'true' && value !== 'false') {
+        throw new Error("SANITY_USE_FIXTURES must be 'true' or 'false'");
       }
       return value;
     }

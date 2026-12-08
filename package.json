@@ -17,10 +17,9 @@
     "test:api": "playwright test tests/api.spec.js",
     "test:unit": "vitest run"
   },
-  "overrides": {
-  "tar": "^8.1.5"
-},
   "dependencies": {
+    "@portabletext/svelte": "^4.0.1",
+    "@sanity/client": "^8.18.0",
     "gsap": "^3.15.1"
   },
   "devDependencies": {
@@ -29,8 +28,12 @@
     "@sveltejs/adapter-vercel": "^7.0.5",
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "groq-js": "^2.0.4",
     "svelte": "^5.60.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": "^8.1.5"
   }
 }

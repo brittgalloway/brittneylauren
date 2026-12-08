@@ -2,7 +2,10 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  // Run tests in parallel — safe since these are all read-only or
+  // isolated interactions against the preview server.
   fullyParallel: true,
+  // Fail the build on CI if tests were accidentally left in .only mode.
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: 'html',
@@ -19,7 +22,12 @@ export default defineConfig({
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    // The endpoint skips MailerLite when this is set (see api/subscribe).
-    env: { DEV_SUBSCRIBE_RESULT: 'success' }
+    env: {
+      // The signup endpoint skips MailerLite when this is set (see api/subscribe).
+      DEV_SUBSCRIBE_RESULT: 'success',
+      // The shop pages use the sample content in src/lib/server/fixtures.js
+      // instead of calling Sanity, so tests are fast and never need a network.
+      SANITY_USE_FIXTURES: 'true'
+    }
   }
 });

@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import '#lib/styles/reset.css';
   import '#lib/styles/global.css';
-  import '#lib/styles/signup.css';
 
   let { children } = $props();
 
@@ -13,7 +12,3 @@
 </script>
 
 {@render children()}
-
-<footer>
-  <p>Copyright Brittney Lauren 2026</p>
-</footer>
