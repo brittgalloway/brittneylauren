@@ -44,6 +44,13 @@ test('returns 400 for malformed email', async () => {
   expect(res.status).toBe(400);
 });
 
+test('returns 400 when name has no letters', async () => {
+  const res = await post({ name: '12345', email: 'test@example.com' });
+  expect(res.status).toBe(400);
+  const body = await res.json();
+  expect(body.error).toContain('name');
+});
+
 test('returns 200 with valid data (dev stub)', async () => {
   // Requires DEV_SUBSCRIBE_RESULT=success in .env
   const res = await post({ name: 'Jane Doe', email: 'jane@example.com' });

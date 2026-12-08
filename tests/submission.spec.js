@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { waitForHydration } from './helpers.js';
 
 /**
  * Focused coverage of the signup form's submission behavior:
@@ -15,14 +16,8 @@ import { test, expect } from '@playwright/test';
  */
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**cdnjs.cloudflare.com/**alpinejs**', route =>
-    route.fulfill({ path: 'node_modules/alpinejs/dist/cdn.min.js' })
-  );
-  await page.route('**cdnjs.cloudflare.com/**gsap**', route =>
-    route.fulfill({ path: 'node_modules/gsap/dist/gsap.min.js' })
-  );
   await page.goto('/');
-  await page.waitForFunction(() => window.Alpine !== undefined);
+  await waitForHydration(page);
 });
 
 // ---------------------------------------------------------------------------
