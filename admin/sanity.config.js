@@ -7,6 +7,7 @@ import { structure, SINGLETON_TYPES } from './structure.js';
 export default defineConfig({
   name: 'default',
   title: 'Brittney Lauren Stationery',
+  basePath: '/admin',
 
   projectId: process.env.SANITY_STUDIO_PROJECT_ID,
   dataset: process.env.SANITY_STUDIO_DATASET || 'production',

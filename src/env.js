@@ -2,6 +2,10 @@
  * Environment variables the server reads. SvelteKit 3 needs them declared here;
  * import them in server code from '$app/env/private'.
  *
+ * All of these are optional at startup, so the site builds and runs without
+ * any secrets (the signup endpoint handles a missing key itself and answers
+ * with a friendly error). Set real values in Vercel → Project → Settings →
+ * Environment Variables, and locally in .env (see .env.example).
  */
 
 import { defineEnvVars } from '@sveltejs/kit/env';

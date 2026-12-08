@@ -1,6 +1,10 @@
 /**
  * The "envelope goes into the mailbox" animation.
  *
+ * Ported as-is from the old signup-form.js: same steps, same numbers. The only
+ * change is that elements are passed in (via bind:this in the page) instead of
+ * being looked up with getElementById, and `onComplete` replaces showSuccess().
+ *
  * 1. Tilt back and rise.
  * 2. Re-measure, centre over the slot and push back in z.
  * 3. Clip the stationary wrapper down to the slot so the envelope appears to

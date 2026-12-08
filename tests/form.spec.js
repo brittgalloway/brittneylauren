@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { waitForHydration } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/coming-soon');
   await waitForHydration(page);
 });
 
@@ -214,7 +214,7 @@ test('success shows without animation when prefers-reduced-motion is set', async
   });
   const page = await context.newPage();
 
-  await page.goto('/');
+  await page.goto('/coming-soon');
   await waitForHydration(page);
 
   await page.route('/api/subscribe', route =>

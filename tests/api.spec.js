@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-// These tests call /api/subscribe directly (not through the browser form),
-// which means they require `vercel dev` to be running with a valid
-// DEV_SUBSCRIBE_RESULT env var set. They test the function's own validation
-// and response handling independently of the frontend.
+// These tests call /api/subscribe directly (not through the browser form).
+// playwright.config.js starts the preview server with DEV_SUBSCRIBE_RESULT=success,
+// so valid requests never reach MailerLite. They test the endpoint's own
+// validation and response handling independently of the frontend.
 
 const BASE = 'http://localhost:3000';
 
@@ -52,7 +52,6 @@ test('returns 400 when name has no letters', async () => {
 });
 
 test('returns 200 with valid data (dev stub)', async () => {
-  // Requires DEV_SUBSCRIBE_RESULT=success in .env
   const res = await post({ name: 'Jane Doe', email: 'jane@example.com' });
   expect(res.status).toBe(200);
   const body = await res.json();

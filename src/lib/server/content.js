@@ -2,6 +2,11 @@
  * The website's only door to Sanity. Everything that needs content calls one
  * of these functions.
  *
+ * - Normally it asks Sanity (the project ID comes from SANITY_PROJECT_ID).
+ * - With SANITY_USE_FIXTURES=true it uses the sample content in fixtures.js
+ *   instead. That is for tests and offline work, and it refuses to run on
+ *   Vercel production so sample text can never go live by accident.
+ *
  * Pages are built ahead of time, so these run during the build. While building
  * the answers are remembered, so a hundred pages don't ask Sanity a hundred times.
  */

@@ -79,8 +79,10 @@ Header links, footer columns, the fine print and the home page come from Sanity.
 
 1. Create a project at sanity.io/manage and note the project ID.
 2. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` in `.env` and in Vercel.
-3. `cd studio`, copy `.env.example` to `.env` (project ID, dataset), `npm install`, `npx sanity deploy`.
-4. Optional starter content: `node scripts/make-seed.mjs`, then `cd studio && npx sanity dataset import seed/starter-content.ndjson production`.
+3. The editor lives at `/admin` on the site (brittneylauren.com/admin). Vercel builds it with the site using the same `SANITY_PROJECT_ID` and `SANITY_DATASET`, so there's nothing to deploy separately.
+   - Locally: `cd admin && npm install` once, then `npm run admin` from the project root (it reads `SANITY_PROJECT_ID` from the root `.env`; there is no `admin/.env` to fill in) and open http://localhost:3333/admin.
+   - In Sanity → API → CORS origins, add your site's address (and http://localhost:3333) with credentials allowed, so you can sign in.
+4. Optional starter content: `node scripts/make-seed.mjs`, then `cd admin && npx sanity dataset import seed/starter-content.ndjson production`.
 5. Sanity → API → Webhooks → add a webhook to a Vercel Deploy Hook so each publish rebuilds the site.
 
 Tests and offline work use sample content (`SANITY_USE_FIXTURES=true`, see `src/lib/server/fixtures.js`).

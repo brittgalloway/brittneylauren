@@ -3,7 +3,7 @@ import { waitForHydration } from './helpers.js';
 import AxeBuilder from '@axe-core/playwright';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/coming-soon');
   await waitForHydration(page);
 });
 
@@ -54,8 +54,8 @@ test('decorative images have empty alt or aria-hidden', async ({ page }) => {
 // ---------------------------------------------------------------------------
 
 test('themes exist and the envelope cycles through all of them', async ({ page }) => {
-  // theme-cycle.js exposes window.__THEME_NAMES__ (see that file) purely so
-  // this can be asserted without importing internals as an ES module.
+  // +page.svelte exposes window.__THEME_NAMES__ purely so this can be
+  // asserted without importing app internals.
   const themeNames = await page.evaluate(() => window.__THEME_NAMES__);
 
   expect(Array.isArray(themeNames)).toBe(true);

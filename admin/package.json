@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "sanity dev",
+    "dev": "sanity dev --port 3333",
     "build": "sanity build",
     "deploy": "sanity deploy",
     "validate": "sanity schema validate"

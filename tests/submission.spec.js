@@ -11,12 +11,12 @@ import { waitForHydration } from './helpers.js';
  *   - a failed submission due to a server error
  *
  * All /api/subscribe calls are mocked with page.route(), so these tests
- * don't depend on vercel dev, MailerLite, or DEV_SUBSCRIBE_RESULT — only
- * the client-side validation and submit flow in signup-form.js.
+ * don't depend on MailerLite or DEV_SUBSCRIBE_RESULT — only the
+ * client-side validation and submit flow in SubscribeForm.svelte.
  */
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/coming-soon');
   await waitForHydration(page);
 });
 

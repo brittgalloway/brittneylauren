@@ -1,3 +1,20 @@
+/**
+ * One-time migration helper.
+ *
+ * The old landing page (plain HTML) had three large SVGs pasted inline:
+ * the mailbox, the logo and the stamp. This script pulls them out of the old
+ * index.html and writes them as Svelte components, so nobody has to copy
+ * 400 KB of markup by hand.
+ *
+ * Usage:
+ *   git show <old-commit>:src/index.html > old-index.html
+ *   node scripts/extract-svgs.mjs old-index.html
+ *
+ * It writes src/lib/components/svg/{MailboxSvg,LogoSvg,StampSvg}.svelte.
+ * Safe to re-run; it overwrites those three files. Once they are committed
+ * this script is no longer needed and can be deleted.
+ */
+
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +29,7 @@ const html = readFileSync(resolve(source), 'utf8');
 const outDir = resolve(dirname(fileURLToPath(import.meta.url)), '../src/lib/components/svg');
 mkdirSync(outDir, { recursive: true });
 
+/** Returns the <svg>…</svg> block that starts at or after `fromIndex`. */
 function takeSvg(fromIndex, label) {
   const start = html.indexOf('<svg', fromIndex);
   if (start === -1) throw new Error(`Could not find the ${label} SVG`);

@@ -12,10 +12,7 @@ export default defineConfig({
   plugins: [
     // SvelteKit 3 is configured here (there is no svelte.config.js).
     sveltekit({
-      adapter: process.env.VERCEL ? adapter() : localAdapter,
-      prerender: {
-        handleUnseenRoutes: 'ignore',
-      }
+      adapter: process.env.VERCEL ? adapter() : localAdapter
     })
   ],
   test: {

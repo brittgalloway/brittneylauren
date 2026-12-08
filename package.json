@@ -15,7 +15,10 @@
     "test:headed": "playwright test --headed",
     "test:a11y": "playwright test tests/accessibility.spec.js",
     "test:api": "playwright test tests/api.spec.js",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "admin": "node scripts/dev-admin.mjs",
+    "build:admin": "node scripts/build-admin.mjs",
+    "build:vercel": "node scripts/build-admin.mjs && vite build"
   },
   "dependencies": {
     "@portabletext/svelte": "^4.0.1",
