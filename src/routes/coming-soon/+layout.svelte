@@ -1,6 +1,6 @@
 <script>
   import '#lib/styles/signup.css';
-  import '#lib/styles/coming-soon.css';
+  // import '#lib/styles/coming-soon.css';
 
   let { children } = $props();
 </script>
