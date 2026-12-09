@@ -62,6 +62,7 @@ export function buildChrome(settings) {
 
   return {
     siteName: s.siteName || DEFAULT_SITE_NAME,
+    instagramUrl: /^https:\/\//i.test(s.instagramUrl ?? '') ? s.instagramUrl : null,
     header: {
       nav,
       accountUrl: /^https:\/\//i.test(s.accountUrl ?? '') ? s.accountUrl : null

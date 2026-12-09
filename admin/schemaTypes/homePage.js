@@ -1,52 +1,26 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
-// The content of the home page. One document, with the fixed id "homePage".
+// The content of the home page: the envelope, the paper inside it, and the
+// search description. One document, with the fixed id "homePage".
 export const homePage = defineType({
   name: 'homePage',
   title: 'Home page',
   type: 'document',
   groups: [
-    { name: 'hero', title: 'Top section', default: true },
+    { name: 'envelope', title: 'Envelope', default: true },
     { name: 'collections', title: 'Collections' },
     { name: 'story', title: 'Story' },
     { name: 'seo', title: 'Search' }
   ],
   fields: [
     defineField({
-      name: 'heroHeadline',
-      title: 'Headline',
+      name: 'flapText',
+      title: 'Text on the envelope flap',
       type: 'string',
-      group: 'hero',
-      validation: (Rule) => Rule.required()
-    }),
-    defineField({
-      name: 'heroSubheading',
-      title: 'Subheading',
-      type: 'text',
-      rows: 2,
-      group: 'hero'
-    }),
-    defineField({
-      name: 'heroCta',
-      title: 'Button',
-      type: 'navLink',
-      group: 'hero',
-      description: 'Optional. Add a label and choose where it goes.'
-    }),
-    defineField({
-      name: 'heroImage',
-      title: 'Image',
-      type: 'image',
-      group: 'hero',
-      options: { hotspot: true },
-      fields: [
-        defineField({
-          name: 'alt',
-          title: 'Describe the image',
-          type: 'string',
-          description: 'Read aloud by screen readers. Leave blank if the image is purely decorative.'
-        })
-      ]
+      group: 'envelope',
+      initialValue: 'for those that share love',
+      description: 'Shown on the closed envelope. This is also the main heading of the page.',
+      validation: (Rule) => Rule.required().max(60)
     }),
 
     defineField({
@@ -54,7 +28,7 @@ export const homePage = defineType({
       title: 'Heading',
       type: 'string',
       group: 'collections',
-      initialValue: 'Shop by collection'
+      initialValue: 'Shop'
     }),
     defineField({
       name: 'featuredCollections',

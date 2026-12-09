@@ -40,6 +40,15 @@ export const siteSettings = defineType({
     }),
 
     defineField({
+      name: 'instagramUrl',
+      title: 'Instagram link',
+      type: 'url',
+      group: 'footer',
+      description: 'Optional. Shows an Instagram icon above the sign-up form on the home page.',
+      validation: (Rule) => Rule.uri({ scheme: ['https'] })
+    }),
+
+    defineField({
       name: 'footerColumns',
       title: 'Footer columns',
       type: 'array',

@@ -139,27 +139,96 @@ test.describe('footer', () => {
 });
 
 test.describe('home page', () => {
-  test('shows the hero, the featured collections and the story', async ({ page }) => {
+  test('shows the flap heading, the shop collections and the story', async ({ page }) => {
     await page.goto('/');
     await waitForHydration(page);
 
     await expect(page).toHaveTitle('Brittney Lauren Stationery');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stationery is an art');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('for those that share love');
 
-    const button = page.getByRole('main').getByRole('link', { name: 'Shop letter sets' });
-    await expect(button).toHaveAttribute('href', '/collections/letter-sets');
+    // The hero is gone: no big headline, subheading or button above the envelope.
+    await expect(page.getByRole('link', { name: 'Shop letter sets' })).toHaveCount(0);
 
-    const featured = page.getByRole('region', { name: 'Shop by collection' });
-    await expect(featured.getByRole('link')).toHaveCount(4);
-    await expect(featured.getByRole('link', { name: /^Stickers/ })).toHaveAttribute('href', '/collections/stickers');
-
-    await expect(page.getByRole('region', { name: 'Made for handwriting' })).toBeVisible();
+    const shop = page.getByRole('region', { name: 'Shop', exact: true });
+    await expect(shop.getByRole('link')).toHaveCount(4);
+    await expect(shop.getByRole('link', { name: /^Stickers/ })).toHaveAttribute('href', '/collections/stickers');
+    await expect(shop.getByRole('heading', { name: 'Made for handwriting' })).toBeAttached();
   });
 
   test('is a different page from the coming-soon page', async ({ page }) => {
     await page.goto('/coming-soon');
     await expect(page.locator('header.site-header')).toHaveCount(0);
     await expect(page.locator('#signup-form')).toBeVisible();
+  });
+});
+
+test.describe('envelope', () => {
+  const flapTransform = (page) =>
+    page.evaluate(() => getComputedStyle(document.querySelector('.envelope-story .flap')).transform);
+  const scrollToShare = (page, share) =>
+    page.evaluate((f) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), share);
+
+  test('starts closed, with the sign-up form on the front', async ({ page }) => {
+    await page.goto('/');
+    await waitForHydration(page);
+
+    expect(await flapTransform(page)).toBe('none');
+    await expect(page.getByRole('heading', { level: 2, name: 'Join our mailing list' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Email' })).toBeVisible();
+  });
+
+  test('the flap opens and the paper rises as you scroll, and the form stays in view', async ({ page }) => {
+    await page.goto('/');
+    await waitForHydration(page);
+
+    await scrollToShare(page, 0.25);
+    await expect.poll(() => flapTransform(page)).not.toBe('none');
+
+    await scrollToShare(page, 0.6);
+    const paper = page.locator('.envelope-story .paper');
+    await expect.poll(async () => (await paper.boundingBox()).y).toBeLessThan(0);
+    await expect(page.getByRole('button', { name: 'Join' })).toBeInViewport();
+  });
+
+  test('signs up with just an email', async ({ page }) => {
+    await page.goto('/');
+    await waitForHydration(page);
+
+    await page.getByRole('textbox', { name: 'Email' }).fill('someone@example.com');
+    await page.getByRole('button', { name: 'Join' }).click();
+    await expect(page.getByText('Thank you! You are on the list.')).toBeVisible();
+  });
+
+  test('asks for a valid email', async ({ page }) => {
+    await page.goto('/');
+    await waitForHydration(page);
+
+    await page.getByRole('textbox', { name: 'Email' }).fill('not-an-email');
+    await page.getByRole('button', { name: 'Join' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Enter a valid email address.' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused();
+  });
+
+  test('links the Instagram icon from the settings', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/');
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('shows plain sections instead of the envelope', async ({ page }) => {
+      await page.goto('/');
+      await waitForHydration(page);
+
+      expect(await flapTransform(page)).toBe('none');
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Shop', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 2, name: 'Join our mailing list' })).toBeVisible();
+      // No pinning: the page is a normal height.
+      const extra = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+      expect(extra).toBeLessThan(4);
+    });
   });
 });
 
@@ -202,6 +271,25 @@ test.describe('accessibility', () => {
       expect(results.violations).toEqual([]);
     });
   }
+
+  test('the opened envelope has no axe violations', async ({ page }) => {
+    await page.goto('/');
+    await waitForHydration(page);
+    await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * 0.6));
+    await page.waitForTimeout(1200);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test.describe('home page with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('has no axe violations', async ({ page }) => {
+      await page.goto('/');
+      await waitForHydration(page);
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations).toEqual([]);
+    });
+  });
 
   test('the open phone menu has no axe violations', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

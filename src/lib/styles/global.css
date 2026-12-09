@@ -64,6 +64,7 @@ body {
     font-size: 1rem;
     background: var(--off-white);
     min-height: 100vh;
+    overflow-x: clip;
 }
 
 p {
@@ -74,7 +75,10 @@ h1,
 h2 {
     font-family: var(--title-font);
 }
-
+.bls-logo {
+  width: 100%;
+  max-width: 479px;
+}
 .skip-link {
   position: absolute;
   top: -3rem;

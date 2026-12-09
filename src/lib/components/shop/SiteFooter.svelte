@@ -1,5 +1,6 @@
 <script>
   import PaymentMethods from './PaymentMethods.svelte';
+  import LogoSvg from '#lib/components/svg/LogoSvg.svelte';
 
   /** @type {{ chrome: ReturnType<typeof import('#lib/chrome.js').buildChrome> }} */
   let { chrome } = $props();
@@ -10,6 +11,12 @@
 </script>
 
 <footer class="site-footer">
+  <div class="social-media">
+    <a class="logo " href="/" aria-label="{chrome.siteName}, home">
+      <LogoSvg />
+    </a>
+    <a href="">Instagram</a>
+  </div>
   {#if columns.length}
     <div class="columns">
       {#each columns as column, i (i)}
@@ -67,7 +74,16 @@
     background: radial-gradient(circle at 9px 0, var(--off-white) 6px, transparent 6.5px) 0 0 / 18px 12px
       repeat-x;
   }
-
+  .social-media {
+    display: flex;
+    flex-flow: row wrap;
+  }
+  .logo {
+    display: block;
+    width: 100%;
+    --theme-accent: var(--primary-brand-green);
+    max-width: 300px;
+  }
   .columns {
     display: grid;
     grid-template-columns: 1fr;

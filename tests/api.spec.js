@@ -20,14 +20,12 @@ test('returns 405 for GET requests', async () => {
   expect(res.status).toBe(405);
 });
 
-test('returns 400 when name is missing', async () => {
+test('accepts a signup with no name', async () => {
   const res = await post({ email: 'test@example.com' });
-  expect(res.status).toBe(400);
-  const body = await res.json();
-  expect(body.error).toContain('Name');
+  expect(res.status).toBe(200);
 });
 
-test('returns 400 when name is empty string', async () => {
+test('returns 400 when a name is sent but blank', async () => {
   const res = await post({ name: '   ', email: 'test@example.com' });
   expect(res.status).toBe(400);
 });

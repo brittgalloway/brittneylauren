@@ -103,6 +103,7 @@ const siteSettings = {
   siteName: 'Brittney Lauren Stationery',
   navCollections: collections.map((c) => ref(c._id, `nav-${c._id}`)),
   accountUrl: 'https://billing.stripe.com/p/login/placeholder',
+  instagramUrl: 'https://www.instagram.com/',
   footerColumns: [
     {
       _type: 'footerColumn',
@@ -148,13 +149,21 @@ const siteSettings = {
 const homePage = {
   _id: 'homePage',
   _type: 'homePage',
-  heroHeadline: 'Stationery is an art',
-  heroSubheading: 'Letter sets, envelopes and stickers for people who still love to write.',
-  heroCta: { _type: 'navLink', label: 'Shop letter sets', reference: ref('collection-letter-sets', 'cta-r') },
-  featuredHeading: 'Shop by collection',
+  flapText: 'for those that share love',
+  featuredHeading: 'Shop',
   featuredCollections: collections.map((c) => ref(c._id, `feat-${c._id}`)),
   storyHeading: 'Made for handwriting',
-  storyBody: [block('s1', 'Replace this text with the story behind Brittney Lauren Stationery.')],
+  storyBody: [
+    block(
+      's1',
+      'A dear friend is going through a life milestone, your sister just got her first apartment, or maybe you are just thinking of someone.'
+    ),
+    block(
+      's2',
+      'You want a style that fits the mood, and stationery that lets you write your sincere, playful, honest, thoughtful words.'
+    ),
+    block('s3', 'Maybe you just like unique stationery that can fit you and your wide social circle.')
+  ],
   seoDescription: 'Letter sets, envelopes, return labels and stickers from Brittney Lauren Stationery.'
 };
 

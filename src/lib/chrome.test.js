@@ -66,6 +66,12 @@ describe('buildChrome', () => {
     expect(buildChrome({ accountUrl: 'javascript:alert(1)' }).header.accountUrl).toBeNull();
   });
 
+  it('keeps the Instagram link only when it is https', () => {
+    expect(buildChrome({ instagramUrl: 'https://www.instagram.com/x' }).instagramUrl).toBe('https://www.instagram.com/x');
+    expect(buildChrome({ instagramUrl: 'javascript:alert(1)' }).instagramUrl).toBeNull();
+    expect(buildChrome({}).instagramUrl).toBeNull();
+  });
+
   it('drops powered-by entries without a name or with an unsafe link', () => {
     const { finePrint } = buildChrome({
       finePrint: {

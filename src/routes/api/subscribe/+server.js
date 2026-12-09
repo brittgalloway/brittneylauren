@@ -32,10 +32,10 @@ export async function POST({ request }) {
   const body = await request.json().catch(() => null);
   const { name, email } = body ?? {};
 
-  if (typeof name !== 'string' || !name.trim()) {
-    return json({ error: 'Name is required.' }, { status: 400 });
-  }
-  if (validateName(name)) {
+  // The name is optional (the home page asks for an email only), but when one
+  // is sent it has to be a real one.
+  const hasName = typeof name === 'string' && name.trim() !== '';
+  if (name !== undefined && name !== null && (typeof name !== 'string' || validateName(name))) {
     return json({ error: 'A valid name is required.' }, { status: 400 });
   }
   if (typeof email !== 'string' || validateEmail(email)) {
@@ -58,7 +58,7 @@ export async function POST({ request }) {
 
   const payload = {
     email: email.trim(),
-    fields: { name: name.trim() }
+    ...(hasName ? { fields: { name: name.trim() } } : {})
   };
   if (MAILERLITE_GROUP_ID_LANDING_PAGE) {
     payload.groups = [MAILERLITE_GROUP_ID_LANDING_PAGE];

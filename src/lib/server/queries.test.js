@@ -47,12 +47,19 @@ describe('SITE_SETTINGS', () => {
 });
 
 describe('HOME_PAGE', () => {
-  it('returns the hero, button and featured collections', async () => {
+  it('returns the flap text, the featured collections and the story', async () => {
     const home = await queryFixtures(HOME_PAGE);
-    expect(home.heroHeadline).toBe('Stationery is an art');
-    expect(home.cta).toMatchObject({ label: 'Shop letter sets', href: '/collections/letter-sets' });
+    expect(home.flapText).toBe('for those that share love');
+    expect(home.featuredHeading).toBe('Shop');
     expect(home.featured).toHaveLength(4);
-    expect(home.heroImage?.url ?? null).toBeNull();
+    expect(home.featured[0]).toMatchObject({ label: 'Letter sets', href: '/collections/letter-sets' });
+    expect(home.storyBody).toHaveLength(3);
+  });
+
+  it('no longer has any hero fields', async () => {
+    const home = await queryFixtures(HOME_PAGE);
+    expect(Object.keys(home)).not.toContain('heroHeadline');
+    expect(Object.keys(home)).not.toContain('heroImage');
   });
 });
 

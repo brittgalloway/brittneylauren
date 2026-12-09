@@ -31,6 +31,7 @@ export const SITE_SETTINGS = /* groq */ `
 *[_id == "siteSettings"][0]{
   siteName,
   accountUrl,
+  instagramUrl,
   "nav": navCollections[]->${COLLECTION_LINK},
   "columns": footerColumns[]{
     title,
@@ -49,16 +50,8 @@ export const SITE_SETTINGS = /* groq */ `
 
 export const HOME_PAGE = /* groq */ `
 *[_id == "homePage"][0]{
-  heroHeadline,
-  heroSubheading,
+  flapText,
   seoDescription,
-  "cta": heroCta{ ${LINK_FIELDS} },
-  "heroImage": heroImage{
-    "url": asset->url,
-    alt,
-    "width": asset->metadata.dimensions.width,
-    "height": asset->metadata.dimensions.height
-  },
   featuredHeading,
   "featured": featuredCollections[]->${COLLECTION_LINK},
   storyHeading,
